@@ -4,17 +4,12 @@ The catalogue contains 351,810 hourly positions for 2,115 events.
 It has 58 columns and covers 1,032 months from January 1940 to December 2025.
 
 Use `era5-v5.6` with an archived checkpoint or the original ERA5 data.
-The recipe requires the historical grid, times, selection rules and calibration.
-It checks the input and output files against the archived checksums.
-The package does not include the data archive.
-
-For other weather data, start with [`lps inspect` and `lps track`](inputs.md).
+For other weather data, use [NetCDF tracking](inputs.md).
 
 ## Rebuild the release from a checkpoint
 
 The default stage, `release`, uses the saved catalogue and quality assurance (QA) records.
 It checks 25 final QA results and 13 source coverage results.
-It does not repeat storm detection or linking.
 
 1. Install the ERA5 dependencies from the project directory.
 
@@ -122,8 +117,7 @@ An annual run can make different link decisions at the ends of this period.
 
 The `full` and `from_candidates` stages run one task at a time.
 Neither stage has a restart facility.
-The tests covered the release checkpoints and the 48 h sample.
-They did not run the complete reconstruction from weather files to the public release.
+[Archive tests](provenance.md#archive-tests) cover the release checkpoints and the 48 h sample.
 
 ### Check memory and storage
 
@@ -136,12 +130,8 @@ Allow additional space for these files.
 - Audit tables for links and for tracks that cross annual boundaries.
 - Two passes of monthly physical diagnostics and the intermediate catalogues.
 
-The command starts local processes. It does not submit jobs to a scheduler.
-It creates a private temporary directory beside the output directory for working files and symbolic links to inputs.
-The command removes that directory on exit.
-If NFS delays removal, the command checks that only temporary placeholders or empty directories remain.
-It reports the path so you can check it later.
-A failed run has no completed `run.json`.
+The command runs locally and creates a temporary working directory beside the output.
+If NFS delays cleanup, the command reports the location of any remaining placeholders.
 
 ### Supply the inputs
 

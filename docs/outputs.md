@@ -1,13 +1,9 @@
 # Read and compare a run
 
-Use a new output directory for each run. The tracker rejects an existing directory, even if it is empty.
-It writes `run.json` last, with an atomic rename.
-A run without this file is incomplete, even if it has a summary.
-If a run fails, check the available files for the cause. Start the next run in a new directory.
+Use a new output directory. The tracker rejects existing directories, including empty ones.
+It writes `run.json` last. A run without this file is incomplete.
 
-## Find the output files
-
-The table lists the files that `lps track` writes. Historical recipes can write different files.
+## Files from `lps track`
 
 | File | Contents |
 | --- | --- |
@@ -27,9 +23,7 @@ Some archived wind-only candidate tables contain placeholder categories. Do not 
 
 ## Select wind-only detections at the original times
 
-A native time is a timestamp in the input data. The linker can fill a gap at a native time.
-Use `native_detection` to select only centres that the detector found at native times.
-This excludes positions from the linker and detections in weather fields that the tracker interpolated between input times.
+Use `native_detection` to exclude positions that the linker supplied and centres in interpolated wind fields.
 
 ```python
 import pandas as pd
@@ -66,8 +60,7 @@ With `--against`, the command first checks each run against its own manifest.
 It then checks that both runs have the same output file names and identical file contents.
 A change to an input path in `plan.json` can cause this check to fail.
 
-This check assumes you trust the manifest. It cannot authenticate a manifest that someone changed.
-It does not reopen the source weather files or check your current Python installation.
+`verify` checks the outputs against the saved manifest. It does not authenticate the manifest or reread the weather files.
 
 ## Compare table values
 
@@ -84,10 +77,7 @@ By default, `lps compare` checks all value columns for matching keys with zero t
 Use `--columns` to restrict the comparison. The absolute tolerance `--atol` applies only to floating-point values.
 Two missing values at the same position count as equal. Use `lps verify --against` for a byte comparison.
 
-The report gives the number of missing and extra keys and the first example of each.
-It also lists missing and extra columns.
-For each column with different values, it gives the first key that differs.
-For floating-point values, it also gives the maximum finite absolute error.
+The report lists missing and extra keys and columns, the first difference per column and the maximum absolute floating-point error.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -95,9 +85,4 @@ For floating-point values, it also gives the maximum finite absolute error.
 | 1 | The tables differ. |
 | 2 | The input is invalid. |
 
-## Check the scope of a historical run
-
-`lps reproduce` applies the checks for the selected recipe before it writes the completion manifest.
-The manifest records the starting stage and the results of the checks.
-For example, a match from saved linked tracks verifies only the association with the reference tracks.
-See the experiment guides for checks that start at earlier stages.
+For historical runs, `run.json` records the starting stage and the results of the recipe checks.

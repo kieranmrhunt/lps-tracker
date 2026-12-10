@@ -1,8 +1,4 @@
-# Source code and test limits
-
-The detector identifies candidate centres. The linker assigns those centres to tracks.
-The rules for retaining a track depend on the product.
-Version 0.1.0 includes the code and parameters for each method.
+# Source revisions and archive tests
 
 | Component | Source | Revision |
 | --- | --- | --- |
@@ -11,9 +7,9 @@ Version 0.1.0 includes the code and parameters for each method.
 | Wind preparation and storm selection for the three cases | `trailblazer_tracking` | `d551dfaa18c06f3cf42f9f94760cc5899c729940` |
 | ERA5 v5.6 | Archived detector, linker and production scripts | [Source checksums](../src/lps/resources/era5/sources.json) and [reference checksums](../src/lps/resources/era5/references.json) |
 
-The [source inventory](../src/lps/resources/source-revisions.json) gives the file checksums for the first three projects.
-The package uses local imports and the paths that you supply. It does not need the original repositories.
-The shared parameters have the SHA-256 checksum `361bd54413215a674fbf77c7701f6ddff3dd3ba321d66b0d0de5dbc8a809cb8d`.
+[Original file checksums](../src/lps/resources/source-revisions.json)
+
+Shared parameter SHA-256 `361bd54413215a674fbf77c7701f6ddff3dd3ba321d66b0d0de5dbc8a809cb8d`
 
 ## Differences between methods
 
@@ -21,13 +17,11 @@ New runs preserve the input winds at the original times.
 When the tracker calculates relative vorticity, it includes the spherical metric term.
 The [input guide](inputs.md) gives the units and accumulation rules for precipitation.
 
-The archived TIGGE method uses the original wind derivative, precipitation rules and masks for missing intervals.
-The original interpolation can give a missing value at an input time if the next field has a missing value.
-Multiplication by zero does not remove a NaN.
-The archived wind experiments also use this interpolation.
+The TIGGE recipe retains the archived derivative, precipitation rules and missing data masks.
+In the historical wind and TIGGE calculations, a missing value in the next field can propagate to the current input time.
 
-Two grid points can have almost equal vorticity.
-The precision of the comparison can then change which points belong to a centre.
+The precision of the peak values affects the assignment of grid points with nearly equal vorticity.
+
 The original Kerala calculation used NumPy 1.26.4, SciPy 1.14.0 and pandas 2.2.2.
 The Kerala recipe uses double precision for peak values to reproduce the original positions with NumPy 2.
 The other wind experiments use single precision.
@@ -35,7 +29,7 @@ The other wind experiments use single precision.
 The historical ERA5 detector and linker use different versions of the same helper files.
 Each stage uses its own copy. The package checks the file contents before it runs the stage.
 
-## What the tests establish
+## Archive tests
 
 | Test | Starting point | Check |
 | --- | --- | --- |
@@ -48,17 +42,9 @@ Each stage uses its own copy. The package checks the file contents before it run
 | Gulab and Shaheen | Hourly track tables from 73 jobs | 566 selected forecast positions. |
 | Asna | Hourly track tables from 46 jobs | 1,005 selected forecast positions. |
 
-The case recipes check the identifiers, times and coordinates of each position.
-They compare coordinates to eight decimal places.
-A separate comparison of all columns in the three selected tables used an absolute tolerance of `1e-10` for floating-point values.
-All three tables passed.
-
-A single forecast member cannot test the assignment of tracks to ensemble systems.
-The two complete cycles test this assignment. They do not test other forecast providers or the Atlas website.
-
-The archive checks do not establish a complete reconstruction of 1940 to 2025 from weather fields.
-The Gulab and Shaheen test and the Asna test each include a separate run from saved winds for one model job.
-The tests do not repeat the full set of jobs from the original model files.
+The case checks use track IDs, UTC times and coordinates to eight decimal places.
+All columns in the three matched tables also agreed within an absolute tolerance of `1e-10` for floating-point values.
+The Asna and Gulab–Shaheen tests each included one model run from saved winds.
 
 ## Software versions
 
@@ -75,17 +61,10 @@ python -m unittest discover -s tests -v
 The basic installation supports NetCDF tracking, the example, saved case winds and storm selection.
 For the original PP and FieldsFile inputs, see the [case input guide](trail-inputs.md).
 
-## Check a release
+## Release checks
 
-1. Build a wheel from a clean copy of the repository.
-2. Install the wheel in a new environment.
-3. Run the example and the tests outside the repository.
-4. Compare the example with the [reference positions](../examples/expected.tsv).
-5. Where you have access to the archives, run the [ERA5](era5.md), [forecast](forecast.md) and [case](trailblazer.md) tests.
-6. Record the starting stage and the comparison method for each result.
-7. Keep the run records outside Git. They can contain local file paths.
-8. Check the distribution for credentials, private source copies and data files.
-9. Check the rights to distribute the code and data.
-
-If you change a numerical method, keep the old references.
-Give the new method a separate version. Test both versions.
+1. Install the wheel in a clean environment.
+2. Run the tests and the example outside the repository.
+3. Compare the output with the [reference positions](../examples/expected.tsv).
+4. Run the [ERA5](era5.md), [forecast](forecast.md) and [case](trailblazer.md) checks against the available archives.
+5. Record the starting stage and comparison method. Keep local paths and data outside Git.

@@ -27,13 +27,11 @@
 | Eastward and northward winds at 850, 700 and 500 hPa | `wind-only-candidates` | The tracker calculates relative vorticity from the winds. It ignores surface fields and any vorticity in the files. |
 | The same winds, mean sea level pressure, both 10 m wind components and precipitation | `forecast` | The tracker uses all six variables. It calculates relative vorticity if you do not supply it. Specify the [type of precipitation data](#describe-forecast-precipitation). |
 
-Use one sequence of valid times for each run. The variable names alone cannot identify the method that produced an archived track.
-To reproduce a historical result, use its recipe and the specified source files.
+Use one sequence of valid times per run.
 
 ## Describe your files
 
-This example uses separate files for each wind component. You can give file names or patterns in `files`.
-Relative paths start in the directory that contains the YAML file.
+Use file names or patterns in `files`. Relative paths start in the directory that contains the YAML file.
 
 ```yaml
 files: ["weather/ua-*.nc", "weather/va-*.nc"]
@@ -146,8 +144,7 @@ Set `vo: null` to calculate vorticity from the winds even when the files contain
 | `interval` | Total for the interval that ends at the valid time | `mm`, `m`, `kg m-2` |
 | `rate` | Mean rate for the same interval | `kg m-2 s-1`, `mm/h`, `mm d-1` |
 
-For example, assume a six-hour interval and a mean rate of 2 mm/h at 06 UTC.
-The total from 00 to 06 UTC is 12 mm. An instantaneous rate cannot give this mean.
+Use the mean precipitation rate over the interval, not an instantaneous value.
 
 For `interval` and `rate`, the first timestamp marks the start of the calculation.
 The reader excludes the interval that ends at that time.

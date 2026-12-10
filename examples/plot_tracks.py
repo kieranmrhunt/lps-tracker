@@ -22,8 +22,8 @@ TEAL = "#00786f"
 RED = "#c34c24"
 GRID = "#cedde2"
 mpl.rcParams.update({
-    "font.size": 10.5, "text.color": INK, "axes.titlecolor": INK,
-    "axes.titleweight": "bold", "axes.titlesize": 13, "axes.edgecolor": GRID,
+    "font.size": 10.5, "text.color": INK, "axes.titlecolor": "black",
+    "axes.titleweight": "normal", "axes.titlesize": 13, "axes.edgecolor": GRID,
     "axes.labelcolor": SLATE, "xtick.color": SLATE, "ytick.color": SLATE,
     "xtick.major.size": 0, "ytick.major.size": 0, "xtick.major.pad": 6,
     "ytick.major.pad": 6, "legend.frameon": False, "axes.titlepad": 11,
@@ -84,7 +84,7 @@ def catalogue(run):
     bar.set_label("Distinct tracks per 1° square", labelpad=4)
 
     months = fig.add_axes([0.73, 0.177, 0.263, 0.75])
-    months.set_title("Month of first position", loc="left")
+    months.set_title("Month of genesis", loc="left")
     months.barh(counts.index, counts, height=0.63, color=TEAL)
     months.set(ylim=(12.65, 0.35), xlim=(0, 505))
     months.set_yticks(counts.index, "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split())

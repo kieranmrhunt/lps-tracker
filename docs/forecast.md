@@ -50,9 +50,7 @@ lps verify results/p02
 
 ### Use an xarray Dataset
 
-This example selects member 2 from an xarray `Dataset` named `ds`.
-It checks all forecast leads from 0 to 48 hours at six-hour intervals.
-The `prepare` function converts six-hour precipitation totals to cumulative millimetres.
+For six-hour totals, `prepare` converts precipitation to cumulative millimetres.
 
 ```python
 from lps.inputs import prepare
@@ -148,7 +146,7 @@ An empty result does not rule out a system. Check the time range, domain and sup
 
 ### Choose a reference case
 
-Each `fixture` names a reference case. For a given cycle, the member and ensemble checks use the same complete GRIB file.
+Use the complete GRIB file for either a single member or the ensemble.
 Only the ensemble checks assign systems.
 
 | Fixture | Cycle (UTC) | Native leads | Members | Tracks | Hourly points | Systems |
@@ -188,10 +186,7 @@ Use a single-cycle Atlas JSON or JSON.gz file.
 It must contain the model, cycle, member list, forecast horizon, parameter hash, tracks and systems.
 It must also list all forecast leads at six-hour intervals.
 
-The recipe processes each member in the order in the archive.
-If it cannot decode or track a required member, the replay fails.
-The recipe compares the results with your reference.
-Two empty results can agree even when the source files differ. Check the GRIB checksum independently.
+The recipe follows the member order in the archive. Verify the GRIB checksum even if both track lists are empty.
 
 ### Check the historical outputs
 
@@ -211,8 +206,7 @@ The recipe sorts JSON object keys and uses compact separators before it calculat
 It keeps the array order. The single-member hash covers the list of tracks.
 The ensemble hash covers an object with `tracks` and `systems`.
 
-These checks cover published records. They exclude weather tiles, web manifests, analysis histories, verification overlays, generation times and compressed file bytes.
-The recipe reads one ECDS TIGGE file per cycle. It does not retrieve operational forecasts or apply other ensemble rules.
+The comparison covers the published track and system records for one ECDS TIGGE cycle.
 
 ### Account for differences in historical calculations
 

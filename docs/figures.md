@@ -1,22 +1,17 @@
 # Draw the README figures
 
-Run these commands from the project directory.
-The [plot script](../examples/plot_tracks.py) checks the files in each run before it reads them.
-Save each figure outside the run directory. Extra files cause the integrity check to fail.
+Save the figures outside the run directory. Extra files cause `lps verify` to fail.
 
 ## Winds and hourly positions
 
-Complete the [example run](../README.md#run-the-example).
-Install the plotting dependencies.
+Use the [example run](../README.md#run-the-example).
 
 ```bash
 python -m pip install '.[figures]'
 python examples/plot_tracks.py demo runs/demo winds.png --winds winds.nc
 ```
 
-The arrows show the 850 hPa winds at the first input time.
-The shading shows the wind speed in metres per second.
-The plot uses the longitude and the `native_detection` flag from `tracks.csv`.
+The plot uses `lon` and `native_detection` from `tracks.csv`.
 
 ## ERA5 catalogue
 
@@ -28,15 +23,13 @@ python -m pip install -c constraints-py311.txt '.[era5,figures]'
 python examples/plot_tracks.py era5 runs/release era5.png
 ```
 
-The map uses all hourly positions, including positions that the linker supplied.
-Each square includes its south and west edges.
-The map counts a track once in each square that contains one or more of its positions.
-The bars use the month of the first position in each track.
+The map includes interpolated positions. Each 1° square includes its south and west edges.
+Genesis is the first position in the catalogue for each track ID.
 
 ## Gulab and Shaheen
 
-Use the [case study guide](trailblazer.md) to prepare a configuration for the `match`, `collect` or `full` stage.
-Save the configuration as `gulab.yml`.
+Save the [case configuration](trailblazer.md#gulab-and-shaheen) as `gulab.yml`.
+Use the `match`, `collect` or `full` stage.
 
 ```bash
 python -m pip install '.[figures]'
@@ -44,11 +37,9 @@ lps reproduce trailblazer-gulab-shaheen --inputs gulab.yml --output runs/gulab
 python examples/plot_tracks.py gulab runs/gulab gulab.png
 ```
 
-The forecasts come from `matched_forecast_tracks_6hourly.csv`.
-The script draws a separate line for each source, cycle and `plot_segment`.
-The reference positions come from `era5_reference_6hourly.csv`.
-This experiment uses ERA5 wind fields and its own matching rules.
-Its reference track ID applies only to this experiment.
+The plot groups `matched_forecast_tracks_6hourly.csv` by source, cycle and `plot_segment`.
+A missing six-hourly position or a change of track ID starts a new segment.
+The reference is wind-only track 57 from `era5_reference_6hourly.csv`.
 
 Both maps use the [Natural Earth](https://www.naturalearthdata.com/) land and coastline data at 1:50 million scale.
 Cartopy downloads these files on first use if they are absent from its data directory.

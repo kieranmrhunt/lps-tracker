@@ -1,8 +1,6 @@
 # Prepare winds for a historical case study
 
-Use this procedure for one job in a [historical case study](trailblazer.md).
-A job covers one model run, one ensemble member or one period of reanalysis.
-For other data, use the [general NetCDF interface](inputs.md).
+Each [case study](trailblazer.md) job covers one model run, one ensemble member or one period of reanalysis.
 
 Each recipe reads eastward and northward winds at 850, 700 and 500 hPa.
 It first samples both components on a common 1° grid.
@@ -139,10 +137,6 @@ Keep the source file list, checksums and software versions with the cache.
 
 ## Decoder tests
 
-The original decoding environment used Iris 3.10.0 and `mo_pack` 0.3.0.
-Other decoder versions or numerical libraries can change the results.
-
-The PP tests compared one 850 hPa wind field per case with the Gulab–Shaheen and Asna archives.
-Both fields matched. The tests did not cover all raw files.
-The INCOMPASS reader tests used synthetic data.
-A separate tracking test used the saved Kerala model winds.
+The tests used Iris 3.10.0 and `mo_pack` 0.3.0.
+One 850 hPa field from each PP archive matched the corresponding saved winds.
+The INCOMPASS decoder tests used synthetic data. The Kerala tracking test used saved model winds.

@@ -1,9 +1,7 @@
 # Reproduce the wind-only case studies
 
-Use a case recipe to select the same storm as the original experiment.
-Each recipe specifies the sources, times, pressure levels, grid and rules for matching tracks.
-For a different domain or input sequence, use the [general tracking procedure](inputs.md).
-The wind fields alone cannot identify the reference storm.
+The three cases use winds at 850, 700 and 500 hPa on a common 1° grid.
+For other data, see [NetCDF tracking](inputs.md).
 
 | Recipe | Default job for `track` | Jobs in the experiment | Positions after matching |
 | --- | --- | ---: | ---: |
@@ -21,8 +19,6 @@ stage: track
 winds: /path/to/model_winds_1degree.nc
 ```
 
-Run these commands with a new output directory.
-
 ```bash
 lps reproduce kerala-2018 --inputs kerala.yml --output runs/kerala-model
 lps verify runs/kerala-model
@@ -30,14 +26,11 @@ lps verify runs/kerala-model
 
 Expect 866 candidate centres and 1,143 hourly track positions.
 The `match` and `full` stages select the eight positions for the case study.
-See the [input guide](trail-inputs.md) for source IDs, cycles, dates, grids and file formats.
-It covers reanalysis data, PP files and UM FieldsFiles.
+See [inputs by case](trail-inputs.md) for source IDs, cycles, grids and file formats.
 
 ## Select a stage
 
-A native time is a time in the original wind data.
-A native detection is a centre that the detector found at a native time.
-An interpolated position cannot count as a native detection.
+A native detection is a centre that the detector found at an original input time.
 
 | Stage | Required inputs | Procedure |
 | --- | --- | --- |
@@ -46,18 +39,12 @@ An interpolated position cannot count as a native detection.
 | `collect` | Case `archive` with each job's hourly tracks and the reference files | Check each hourly table. Rebuild the table of positions at native times. Select the event positions for Gulab–Shaheen or Asna. For Kerala, use `match`. |
 | `full` | All wind inputs and reference files. Use `jobs` to change individual input paths. | Run and check each job in sequence. Combine the results and select the event positions. |
 
-The tracker checks each result against the [reference inventory](../src/lps/resources/trailblazer.json).
-The inventory comes from the historical files, independently of this tracker.
-The check rejects missing or duplicate keys.
-It sorts the rows by ID and UTC time and compares coordinates to eight decimal places.
-If a check fails, the tracker stops before it writes `run.json`.
-
-These checks exclude diagnostic columns, small differences in distances, plots and compression metadata.
-Use [`lps compare`](outputs.md) to check other columns.
+The tracker checks IDs, UTC times and coordinates to eight decimal places against the [archive](../src/lps/resources/trailblazer.json).
+Missing or duplicate keys fail the check. Use [`lps compare`](outputs.md) for other columns.
 
 ## Kerala
 
-Set `archive` to the case directory. Supply the files for the stage you selected.
+The Kerala case uses a continuous 1.5 km INCOMPASS simulation and four reanalyses.
 
 | File in `archive` | Use |
 | --- | --- |
@@ -69,11 +56,8 @@ The observation table needs the columns `valid_time`, `lat` and `lon`.
 Use Table 1 of the IMD/RSMC New Delhi report on the depression of 15 to 17 August 2018.
 The [full example](../examples/kerala-2018.yml) uses the model cache and four reanalysis controls.
 
-The recipe first matches an ERA5 track to the IMD observations.
-It then matches the model centres to ERA5 at native times.
-Five positions meet the strict match criteria.
-The archived experiment adds three positions from track 7.
-Each must be within 300 km of the ERA5 centre.
+The recipe matches ERA5 centres to the IMD observations, then the model centres to ERA5.
+The supplementary positions from track 7 must be within 300 km of the ERA5 centre.
 
 | Segment | Positions | Time in August 2018 |
 | --- | ---: | --- |
@@ -111,7 +95,20 @@ The selected path must have at least five positions over at least 12 h.
 The median separation must be 300 km or less.
 Find the selected positions in `asna_tracks_3hourly.csv`.
 
-## Gulab–Shaheen
+## Gulab and Shaheen
+
+Four experiments with the Met Office Unified Model (version 13.7, nominal resolution 10 km) supplied 40 forecasts.
+Each experiment used ten start dates, every third day from 2 to 29 September 2021 at 00 UTC.
+Each forecast ran for 15 days. The tracker sampled the six-hourly winds on a 1° grid.
+
+| Experiment ID | Convection and ocean coupling in the archive records |
+| --- | --- |
+| `u-eb549` | CoMorph, coupled |
+| `u-eb551` | CoMorph, uncoupled |
+| `u-eb553` | The archive does not distinguish this configuration from `u-eb549`. |
+| `u-eb979` | Without CoMorph, uncoupled |
+
+ERA5, JRA-55 and MERRA-2 each supplied ten matching periods and one continuous series.
 
 ```yaml
 stage: collect
@@ -129,8 +126,8 @@ The 90th percentile must be at most 500 km.
 Separate rules limit gaps and determine whether another segment can follow.
 The recipe writes the selected positions to `matched_forecast_tracks_6hourly.csv`.
 
-The archive contains four model suites with ten cycles each.
-Each of the three reanalysis controls has ten forecast periods and one continuous period.
+The selected positions come from 17 forecasts initialised on 17, 20, 23, 26 and 29 September.
+
 For `full`, the default model cache path is `inputs/<suite>/<cycle>.nc`.
 Supply the 33 reanalysis jobs in `jobs` or store their caches at `inputs/<source>/<cycle>.nc`.
 Use the exact keys in the [job inventory](../src/lps/resources/trailblazer.json).
@@ -144,17 +141,10 @@ jobs:
   # Add the other controls. Include only months that overlap each period.
 ```
 
-## Test results and limits
+## Archive tests
 
-The three default jobs used cached winds.
-The candidate centres and supported track positions matched the archives.
-The Kerala test ran all five jobs and selected the eight model positions.
-The Asna and Gulab–Shaheen tests rebuilt both collections from all 119 saved hourly tables.
-Separate tests repeated `match` from the original tables for all three cases.
-
-The tests did not regenerate all 119 jobs from winds or repeat all three experiments from raw model files.
-The `full` stage runs one job at a time.
-Allow time to read each complete PP file for its checksum.
+The `full` stage processes jobs in sequence and reads each complete PP file for its checksum.
+See the [archive test results](provenance.md#archive-tests) for the starting stage of each test.
 
 To run the archive tests, set `LPS_KERALA`, `LPS_GULAB` and `LPS_ASNA` to the case directories.
 Set `LPS_IBTRACS_NI` to the IBTrACS file.
