@@ -103,7 +103,7 @@ Each recipe requires the original data or a saved intermediate result.
 
 | Archive | Example configuration | Verified result |
 | --- | --- | --- |
-| [ERA5 v5.6](docs/era5.md) | [Release checkpoint](examples/era5-v5.6.yml) | Byte-for-byte match for the CSV and Parquet files, with 351,810 positions in 2,115 tracks |
+| [ERA5 v5.6](docs/era5.md) | [Release checkpoint](examples/era5-v5.6.yml) | Matches the [Zenodo release](https://doi.org/10.5281/zenodo.22151110) |
 | [TIGGE v5.6](docs/forecast.md) | [One forecast member](examples/tigge-v5.6.yml) | Exact tracks and system assignments for two cycles with 35 Météo-France and 12 Met Office members |
 | [Kerala, 2018](docs/trailblazer.md#kerala) | [1.5 km INCOMPASS simulation and four reanalyses](examples/kerala-2018.yml) | Five matched positions and three supplementary positions |
 | [Gulab and Shaheen, 2021](docs/trailblazer.md#gulab-and-shaheen) | [One Met Office model forecast](examples/trailblazer-gulab-shaheen.yml) | 566 selected positions from 73 saved track tables |
