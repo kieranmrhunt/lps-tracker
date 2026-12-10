@@ -1,0 +1,32 @@
+{
+  "fingerprint_sha256": "064b28b6d092b17d498bbf62cad696c16533bc1bc91976d0764d95000bd5f32c",
+  "packages": {
+    "bottleneck": "1.6.0",
+    "cfgrib": "0.9.15.1",
+    "cftime": "1.6.5",
+    "h5netcdf": "1.8.1",
+    "h5py": "3.16.0",
+    "netCDF4": "1.7.4",
+    "numpy": "2.4.3",
+    "pandas": "2.3.3",
+    "scipy": "1.17.1",
+    "xarray": "2026.2.0",
+    "zarr": "3.1.5"
+  },
+  "platform": {
+    "machine": "x86_64",
+    "release": "5.14.0-687.24.1.el9_8.x86_64",
+    "system": "Linux"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.11.15"
+  },
+  "schema": "lps-v5.3-runtime-v1",
+  "writer": {
+    "polars": "1.41.2",
+    "pyarrow": "23.0.1",
+    "pyproj": "3.7.2",
+    "zlib": "1.3.2"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "lps-v5.3-continuity-framework": {
+    "revision": "c50863ff7e8af28995a78bb862c59952785236af",
+    "files": {
+      "lps52_common.py": "59e7940f55e4db29798afb1e0019ae0d6ef7bf2fefa92e68f7fb42ce131d760e",
+      "lps53_detect.py": "1c2c2e3ab2ec7955c142a305317c93fef863592d2e594e1389ad9f73ef5f85e4",
+      "lps53_link.py": "f0c6fe1f5d13f6d806c8de6b577cd674a49ffce1abd28f8b51128e716ed0bd71",
+      "lps53_static.py": "0afd358a58ef1f71298d155cfb727043482ef16f0ae2124497bbb84a251f0d57",
+      "params/lps_v5.4.2_liberal_poststitch_identity.json": "361bd54413215a674fbf77c7701f6ddff3dd3ba321d66b0d0de5dbc8a809cb8d"
+    }
+  },
+  "monsoon-low-atlas": {
+    "revision": "b3aef8caed4ec76f54828400341916c1a8635c3e",
+    "files": {
+      "forecast_pipeline/forecast_core.py": "170bd3dc1e6ec2647ccc027fe362ce06600b1040fc95bfb513a4dae362cb4383",
+      "forecast_pipeline/sources.py": "bd9be29c523772115e37ce4715029f457d2f25e58cd6cb54aeee5ccd6130289d",
+      "forecast_pipeline/v56_tracking.py": "32d9bba09651872aa17169aafb21505b8d83199f10a06d504bd44bcd34d5191a",
+      "forecast_pipeline/tigge_inputs.py": "d71f2dc8f45f8927608ed1c983ab121507721dda92406c36d15c86a30473e736",
+      "reanalysis_pipeline/common.py": "73c9cfedf9d2f18cfbebcdc27adb55910e23869b957d59afa12ea1a5a259efc7"
+    }
+  },
+  "trailblazer_tracking": {
+    "revision": "d551dfaa18c06f3cf42f9f94760cc5899c729940",
+    "files": {
+      "run.py": "7cbd142b31eee278632a58ebd90867abc3f3da321e87154770c09344110355d6",
+      "pp.py": "948fe8ed871b058768bc198c12307fc355cc5c977c184b381b8a51646cdc9eb4",
+      "asna.py": "ada9dbd6779cedd2ede750ea49bc1dd1be274fc617c11a1beaec4d5c6b94173e",
+      "asna_case.py": "bce9c329c5b77559707ef2f542710ec582190488642fd27d7d9fdf4bc2ccf06b",
+      "asna_extract.py": "972a1e3a7e5abf237def3e5b6afe2517c737191681042c5e0937c3013b7102f2",
+      "kerala_2018.py": "1908bcf61cc264b3d9fe64ea42bad6f054b5588810e018187f196e677903a099",
+      "matched_case.py": "3a6afcaeb9f472df14a3bf0b50e4f6ccaef6690871adb6e5af8253e61c8b87e7",
+      "collect.py": "258a9348deb9ed0ee2a0b54dc77e0183153be2619a809383ec9ee226605e05b5"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+recipe: asna-2024
+stage: collect
+archive: /path/to/2024-asna
+ibtracs: reference/ibtracs.NI.list.v04r01.csv

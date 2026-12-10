@@ -1,0 +1,26 @@
+name: Test installed package
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build wheel and install the public tracker
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m pip install -c constraints-py311.txt dist/*.whl
+      - name: Run portable tests against the installed wheel
+        run: python -m unittest discover -s tests -v
+      - name: Check the command-line workflow outside the checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/examples/make_winds.py" winds.nc
+          lps inspect winds.nc --write-config run.yml
+          lps plan run.yml
+          lps track run.yml --output demo
+          lps verify demo

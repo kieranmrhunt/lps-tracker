@@ -1,0 +1,8 @@
+files: [winds.nc]
+product: wind-only-candidates
+coordinates: {time: valid_time, level: plev, latitude: lat, longitude: lon}
+level_units: Pa
+variables:
+  u: {name: ua, units: m s-1}
+  v: {name: va, units: m s-1}
+native_step_hours: 6

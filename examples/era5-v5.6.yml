@@ -1,0 +1,5 @@
+# Relative paths are resolved from this file. Use a new output for each replay.
+stage: release
+archive: /path/to/era5-production-archive
+# To replay the first 48 hours, set stage to sample and supply the raw data root.
+# weather: /path/to/era5-incompass

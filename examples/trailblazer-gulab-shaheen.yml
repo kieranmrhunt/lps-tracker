@@ -1,0 +1,5 @@
+recipe: trailblazer-gulab-shaheen
+stage: track
+source: u-eb549
+cycle: 20210923T0000Z
+winds: inputs/u-eb549/20210923T0000Z.nc

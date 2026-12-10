@@ -1,0 +1,16 @@
+# Observed scientific stack on Linux x86-64 with Python 3.11.15.
+# Python package pins do not pin native binaries. See docs/provenance.md.
+numpy==2.4.3
+pandas==2.3.3
+scipy==1.17.1
+xarray==2026.2.0
+netCDF4==1.7.4
+cftime==1.6.5
+h5py==3.16.0
+h5netcdf==1.8.1
+PyYAML==6.0.3
+bottleneck==1.6.0
+pyarrow==23.0.1
+polars==1.41.2
+pyproj==3.7.2
+eccodes==2.47.0

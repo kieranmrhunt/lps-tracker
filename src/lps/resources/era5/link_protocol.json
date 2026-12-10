@@ -1,0 +1,208 @@
+{
+  "completed_at_utc": "2026-08-27T15:59:47.659390+00:00",
+  "development_evidence": {
+    "extrema_gap_family_scorecard": {
+      "path": "production/v5.4.2/extrema_gap_threshold_trials/family_scorecard.csv",
+      "sha256": "b8b8a1f0bff214fb37c775b6d1b56fb112db309730dc29d11988596f2898c996"
+    },
+    "extrema_gap_threshold_scorecard": {
+      "path": "production/v5.4.2/extrema_gap_threshold_trials/scorecard.csv",
+      "sha256": "3ad3f23ddea62b8d35610cb86286d8593d40b11d38daebb5c8c23e6ac4748b7b"
+    },
+    "gap_threshold_references": {
+      "path": "production/v5.4.2/physics_gap_threshold_trials/reference_metrics.csv",
+      "sha256": "07bfd40042d28665ba7f2f0e47238aef7cfbdb2a8ad53aa60d1e52ac42ab038e"
+    },
+    "gap_threshold_scorecard": {
+      "path": "production/v5.4.2/physics_gap_threshold_trials/scorecard.csv",
+      "sha256": "819b935a6b456f34fe218b8795b98c563eca9bf7d67260f69d79605ab3ded17b"
+    },
+    "pathology_inventory": {
+      "path": "production/v5.4.2/pathology_mechanisms/pathology_inventory.csv",
+      "sha256": "b742b1ab63450ef162d4370ad6b769c6bc9320f9e86ea1f2b89b4b4653e307ad"
+    },
+    "pathology_inventory_summary": {
+      "path": "production/v5.4.2/pathology_mechanisms/pathology_inventory_summary.json",
+      "sha256": "c524a5c399a968c85eacf99e96337abf82d91596f60345b1d7c04e69a55da78a"
+    },
+    "pathology_overlaps": {
+      "path": "production/v5.4.2/pathology_mechanisms/overlap_mechanisms.csv",
+      "sha256": "ea8d572afcd9f6f4657fcc20b4a74708d1216a11e4d235035ecceb1427fce840"
+    },
+    "pathology_summary": {
+      "path": "production/v5.4.2/pathology_mechanisms/summary.json",
+      "sha256": "c1b404342d4eb542eb9713feb32bb09e6825f441195b271de9c5b950de2ab116"
+    },
+    "pathology_tracks": {
+      "path": "production/v5.4.2/pathology_mechanisms/track_mechanisms.csv",
+      "sha256": "9e505509aa31d4e7c39a8655e88c15db28d4aff6e3400dd7c3b96999b1549a5f"
+    },
+    "poststage_family_scorecard": {
+      "path": "production/v5.4.2/reference_poststage_trials/reference_metrics_family_diagnostic.csv",
+      "sha256": "92b824a46e4384fe208d5be13bfad87b5ce7fd8b65b0e53e053f2b49e541e562"
+    },
+    "poststage_reference_scorecard": {
+      "path": "production/v5.4.2/reference_poststage_trials/variant_scorecard.csv",
+      "sha256": "2405d9a9d4f0c7e867b6d4e19d269a87fb121fd85d5e29fed1610e3e845788f4"
+    },
+    "selected_extrema_gap_sample_core_summary": {
+      "path": "production/v5.4.2/extrema_gap_sample/final_summary_selected_v4.json",
+      "sha256": "6d9d6011f070692a769014ad8acc544e7526c62734062034e7f2ddae7c3b7b42"
+    },
+    "selected_extrema_gap_sample_summary": {
+      "path": "production/v5.4.2/extrema_gap_sample/gap_summary_selected_v4.json",
+      "sha256": "65ccb505ba581625dcf11b6d15b4d7ea574342c82de6009221ed9aee5a61eb83"
+    }
+  },
+  "inputs": {
+    "candidate_collection": {
+      "path": "tracks/lps_v5.3.json",
+      "sha256": "f73bc599df11f4fbbf3173b7053c3a8b488a9fb3856de2e81bc8616bdfe80cb5"
+    },
+    "candidate_enricher": {
+      "path": "enrich_lps531_catalogue.py",
+      "sha256": "eb763259009893af546454009191b813bf644cfa5d0eeac1895f65d202789274"
+    },
+    "core_filter": {
+      "path": "production/v5.4/materialize_core.py",
+      "sha256": "cb0d8d3c96bbcbd5f62d6d9985ad7585939116c53d33c7b09d315707c272c2c7"
+    },
+    "gap_validator": {
+      "path": "production/v5.4.2/validate_and_split_physics_gaps.py",
+      "sha256": "f19a3c75c5031dd82fce3a03d497e3172dd606ee82c3d5d3aa644796df8f6a12"
+    },
+    "geometry_projector": {
+      "path": "production/v5.4/project_published_geometry.py",
+      "sha256": "aeed3d43f76c5ce546220d6a20574766a5002cac301dcddb13c3b3a4d5e45bd7"
+    },
+    "intensity_finalizer": {
+      "path": "production/v5.4/reclassify_final_intensity.py",
+      "sha256": "5aabb765f16b1ccc38c993e66c85dfa9c26bef7772d49ffd98f321b1b2f536d0"
+    },
+    "linker": {
+      "path": "lps53_link.py",
+      "sha256": "35c73057ba092b275ff80fe5e7b3d3390954288805278ccec3b2c33ce60f4cd3"
+    },
+    "monthly_partitioner": {
+      "path": "production/v5.4/partition_core_monthly.py",
+      "sha256": "fe7788a00115fdfbe43776c4e486db4a580cf4a2229dada7f0f4a769187625de"
+    },
+    "parameters": {
+      "path": "params/lps_v5.4.2_liberal_poststitch_identity.json",
+      "sha256": "361bd54413215a674fbf77c7701f6ddff3dd3ba321d66b0d0de5dbc8a809cb8d"
+    },
+    "physical_segment_filter": {
+      "path": "production/v5.4.2/filter_coherent_segments.py",
+      "sha256": "fb7a23ec8e6f50f019263091f746dab2659ac85c725c9996fa7c9797ccc18edc"
+    },
+    "physics_diagnostics_core": {
+      "path": "lps52_common.py",
+      "sha256": "e3cf0cabf2506ebd874a9af2f639d9d12088bf9ddeec3a19cde850d725be1b21"
+    },
+    "physics_finalizer": {
+      "path": "production/v5.4/finalize_catalogue.py",
+      "sha256": "5bc3db199d891a79a92f5124a2702929937f0a60d6a6c3cbb54c8e8592f69638"
+    },
+    "physics_worker": {
+      "path": "production/v5.4/recompute_worker.py",
+      "sha256": "6531efe6081c2ef5c3da4895a9a8b513d52529d81065dee1ebee1c89ce47665a"
+    },
+    "published_centre_recomputer": {
+      "path": "lps52_recompute_smoothed.py",
+      "sha256": "1b40596e0f2c39c92d541ae41bef56abaacb565781be107fbc47d01ad61d8a32"
+    },
+    "reconciler": {
+      "path": "production/v5.3.1/parallel_link/run_parallel_link.py",
+      "sha256": "db630c1cd4d523fdee7b37f5c61b519ec3701fd209fa2f6f4817efce1e175834"
+    },
+    "release_validator": {
+      "path": "production/v5.4/validate_final.py",
+      "sha256": "888e1dd91c56e888eab1e25016924e8f45cddd348a506a6f33d987452c036173"
+    },
+    "stage_runner": {
+      "path": "production/v5.4.2/run_pipeline_stage.py",
+      "sha256": "f371f45e65840501924df9cf340bef8f8ffe1b40ffd498388f15a8a4a9d0a8c6"
+    },
+    "static_surface_fields": {
+      "path": "inputs/era5_static_SA/era5_invariants_0p25_SA.nc",
+      "sha256": "33c82b1d58f5d54cf2183b230b6568e7747ad6766f7c35e51b2f7801decd983c"
+    },
+    "static_surface_loader": {
+      "path": "lps53_static.py",
+      "sha256": "0afd358a58ef1f71298d155cfb727043482ef16f0ae2124497bbb84a251f0d57"
+    },
+    "stitch_collector": {
+      "path": "production/v5.4.1/collect_selected_stitches.py",
+      "sha256": "2d8cb9c94f0fe631e87a8d6c5cc738c3a6b53f7e45b281835381386bdf4ca2dd"
+    },
+    "topology_segmenter": {
+      "path": "production/v5.4/segment_core_continuity.py",
+      "sha256": "12e834ea23fe5dc987553836f2baa00543504ab61b11f24e7bc9f27e8075407e"
+    }
+  },
+  "outputs": {
+    "catalogue": "tracks/lps_v5.5-era5-1940-2025-parallel.csv",
+    "run_manifest": "tracks/lps_v5.5-era5-1940-2025-parallel-run-manifest.json",
+    "summary": "tracks/lps_v5.5-era5-1940-2025-parallel-summary.json"
+  },
+  "period": {
+    "block_count": 86,
+    "first_month": "194001",
+    "first_year": 1940,
+    "last_month": "202512",
+    "last_year": 2025
+  },
+  "purpose": "Build the 1940--2025 recall-first catalogue with post-stitch identity resolution, bounded geometry, and no unaudited temporal gaps.",
+  "schema": "lps-v5.5-calibrated-production-v1",
+  "scientific_policy": {
+    "candidate_policy": "all 9,930,839 frozen liberal v5.3 candidates",
+    "competing_bridge_veto": false,
+    "duplicate_identity_resolution": "conservative complementary collapse after global stitching",
+    "identity_semantics": {
+      "association_family_id": "liberal linker-family provenance only",
+      "continuity_parent_track_id": "same as track_id",
+      "event_id": "same as track_id",
+      "track_id": "final physically coherent event"
+    },
+    "local_motion_penalty": "unchanged liberal v5.4.1 linker",
+    "pre_link_candidate_strength_filter": false,
+    "publication_geometry": {
+      "acceleration": "reported as QA diagnostic, not hard-constrained",
+      "maximum_observed_residual_km": 125.0,
+      "maximum_speed_ms": 20.0
+    },
+    "retrospective_gap_contract": {
+      "every_event_hourly_complete": true,
+      "longer_gap_evidence": {
+        "maximum_consecutive_unsupported_hours": 4,
+        "minimum_supported_fraction_12plus_hours": 0.75,
+        "minimum_supported_fraction_7_to_11_hours": 0.65,
+        "pressure": "at least 4 hPa deficit with MSLP minimum within 250 km",
+        "vorticity": "at least 5.0 within 225 km"
+      },
+      "short_gaps": {
+        "evidence": "complete ERA5 fields and internal endpoint path at or below 20 m/s",
+        "maximum_hours": 6
+      },
+      "strength_filter_scope": "each final physically coherent event",
+      "unsupported_bridge": "removed and both sides assigned distinct event identities"
+    },
+    "strength_filter_order": "provisional parent-level core eligibility after liberal linking; mandatory final-physics strength filter repeated for each physical event",
+    "topology_segmentation": {
+      "maximum_stitch_speed_ms": 20.0,
+      "maximum_unverified_displacement_km": 100.0,
+      "minimum_candidate_support_fraction": 0.15,
+      "minimum_gap_hours": 12.0
+    }
+  },
+  "status": "frozen_before_block_execution",
+  "v55_scope": {
+    "candidate_collection": "identical frozen v5.3.1 liberal detections",
+    "downstream_changes": [
+      "unique cross-family endpoint reconciliation before geometry",
+      "calibrated physical-event existence gate",
+      "circulation-attributed intensity"
+    ],
+    "linker_parameters": "identical to frozen v5.4.2"
+  }
+}

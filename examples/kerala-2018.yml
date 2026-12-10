@@ -1,0 +1,8 @@
+recipe: kerala-2018
+stage: full
+archive: /path/to/kerala-2018-analysis
+jobs:
+  era5/continuous: weather/era5/201808.nc
+  jra55/continuous: weather/jra55/pl3h-201808.nc
+  merra2/continuous: weather/merra2/pl3h-201808.nc
+  erainterim/continuous: weather/erainterim/pl3h-201808.nc

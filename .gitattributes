@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+# Historical files are hashed byte for byte, including original whitespace.
+src/lps/resources/** -text -whitespace

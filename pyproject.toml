@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lps-tracker"
+version = "0.1.0"
+description = "Track low-pressure systems from gridded winds and reproduce historical South Asian case studies"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.0,<3", "scipy>=1.14,<2", "pandas>=2.2,<3",
+    "xarray>=2024.10", "netCDF4>=1.7", "h5netcdf>=1.3", "h5py>=3.11", "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+era5 = ["pyarrow==23.0.1", "polars>=1.32", "bottleneck>=1.4", "pyproj>=3.6"]
+tigge = ["eccodes>=2.38"]
+figures = ["matplotlib>=3.8", "cartopy>=0.23"]
+
+[project.scripts]
+lps = "lps.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+lps = ["resources/**/*.py", "resources/**/*.json", "resources/*.json"]
