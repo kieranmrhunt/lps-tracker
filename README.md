@@ -5,7 +5,7 @@ It writes hourly centre positions to CSV.
 
 [Track your own NetCDF data](#track-your-own-data) or [reproduce an archived result](#reproduce-an-archived-result).
 
-![ERA5 tracks from 1940 to 2025. Track density peaks near the northern Bay of Bengal. July has the most starts, with 424.](docs/figures/era5.png)
+[![ERA5 tracks from 1940 to 2025. Track density peaks near the northern Bay of Bengal. July has the most starts, with 424.](https://raw.githubusercontent.com/kieranmrhunt/lps-tracker/refs/heads/main/docs/figures/era5.png)](docs/figures/era5.png)
 
 ## Install the tracker
 
@@ -34,7 +34,7 @@ lps verify runs/demo
 Expect one track with 49 hourly positions in `runs/demo/tracks.csv`.
 Compare `runs/demo/tracks_native.csv` with the [nine positions at the input times](examples/expected.tsv).
 
-![The vortex moves from 86°E to 82°E near 19°N in 48 hours. The tracker interpolates winds between the nine input times.](docs/figures/winds.png)
+[![The vortex moves from 86°E to 82°E near 19°N in 48 hours. The tracker interpolates winds between the nine input times.](https://raw.githubusercontent.com/kieranmrhunt/lps-tracker/refs/heads/main/docs/figures/winds.png)](docs/figures/winds.png)
 
 ## Track your own data
 
@@ -109,7 +109,7 @@ Each recipe requires the original data or a saved intermediate result.
 | [Gulab and Shaheen, 2021](docs/trailblazer.md#gulab-and-shaheen) | [One Met Office model forecast](examples/trailblazer-gulab-shaheen.yml) | 566 selected positions from 73 saved track tables |
 | [Asna, 2024](docs/trailblazer.md#asna) | [MOGREPS-G ensemble and ERA5](examples/asna-2024.yml) | 1,005 selected positions from 46 saved track tables |
 
-![Gulab and Shaheen in 2021. The ERA5 centre crosses India towards Oman. Several forecasts turn north over India or the Arabian Sea.](docs/figures/gulab.png)
+[![Gulab and Shaheen in 2021. The ERA5 centre crosses India towards Oman. Several forecasts turn north over India or the Arabian Sea.](https://raw.githubusercontent.com/kieranmrhunt/lps-tracker/refs/heads/main/docs/figures/gulab.png)](docs/figures/gulab.png)
 
 The Gulab and Shaheen tracks come from four experiments with the Met Office Unified Model, version 13.7.
 The tracker matched 17 forecasts from five September start dates to the ERA5 track.
