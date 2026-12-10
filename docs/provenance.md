@@ -34,6 +34,7 @@ Each stage uses its own copy. The package checks the file contents before it run
 | Test | Starting point | Check |
 | --- | --- | --- |
 | ERA5 release | Saved checkpoint and quality records | The compressed CSV and Parquet files match the archived bytes. |
+| ERA5 through September 2026 | [Zenodo v5.6](https://doi.org/10.5281/zenodo.22151110) and 18 additional tracks | The CSV and Parquet files match the [provisional checksums](../src/lps/resources/era5/september-2026.json). |
 | ERA5 intensity | Earlier track table and 1,032 monthly files of closed isobars | The reconstructed checkpoint and both release files match the references. |
 | ERA5 detection | The first 48 hours of January 1940 | All 560 candidate rows match the archived sample. The linker returns 324 positions in 11 groups. |
 | Météo-France forecast | All 35 members at 00 UTC on 11 July 2025 | One track, 49 positions and one system. All track and system records match. |

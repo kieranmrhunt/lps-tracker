@@ -17,6 +17,48 @@ from lps import era5
 
 
 class TestEra5(unittest.TestCase):
+    def test_extension_needs_both_unmodified_parquet_files(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            bad = root / "wrong.parquet"
+            bad.write_bytes(b"wrong")
+            cfg = dict(stage="extend-202609", catalogue=bad, increment=bad)
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                reproduce("era5-v5.6", cfg, output=root / "out")
+            self.assertFalse((root / "out/run.json").exists())
+
+    def test_extension_rejects_a_changed_increment_before_assembly(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            bad = root / "wrong.parquet"
+            bad.write_bytes(b"wrong")
+            replay = era5._Replay({"catalogue": bad, "increment": bad}, root / "out", root / "work")
+            replay.references["outputs"]["lps_v5.6-era5-1940-2025-core.parquet"] = era5._digest(bad)
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                replay.extend()
+            self.assertFalse((root / "out").exists())
+
+    def test_extension_reference_is_independent_of_historical_release(self):
+        path = era5._verify(era5._RESOURCES / "september-2026.json", era5._EXTENSION_SHA256)
+        data = json.loads(path.read_bytes())
+        self.assertEqual(data["analysis_end"], "2026-09-30T23:00:00Z")
+        self.assertEqual(data["calendar_months"], len(era5._MONTHS) + 9)
+        self.assertEqual(data["columns"], 58)
+        self.assertEqual(sorted(data["outputs"]), [
+            "lps_v5.6-era5-1940-202609-core.csv.gz", "lps_v5.6-era5-1940-202609-core.parquet"])
+        self.assertGreater(data["rows"], 351810)
+        self.assertGreater(data["events"], 2115)
+
+    def test_extension_checks_zenodo_input_before_weather(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            bad = root / "other.parquet"
+            bad.write_bytes(b"wrong")
+            with patch("lps._era5_extension.reconstruct") as reconstruct:
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    reproduce("era5-v5.6", dict(stage="extend-weather", catalogue=bad), output=root / "out")
+                reconstruct.assert_not_called()
+
     def test_frozen_manifest_and_portable_sources(self):
         root = era5._RESOURCES
         references = json.loads(era5._verify(root / "references.json", era5._REFERENCE_SHA256).read_bytes())
@@ -41,10 +83,40 @@ class TestEra5(unittest.TestCase):
     def test_relocated_data_keeps_both_month_halos(self):
         self.assertEqual(era5._annual_months("1940"), era5._MONTHS[:13])
         self.assertEqual(era5._annual_months("2025"), era5._MONTHS[-13:])
+        self.assertEqual(era5._annual_months("2026"), ("202512", *era5._JAN_SEP_2026))
         dates = era5._annual_months("2000")
         self.assertEqual((dates[0], dates[-1], len(dates)), ("199912", "200101", 14))
         with self.assertRaises(ValueError):
-            era5._annual_months("2026")
+            era5._annual_months("2027")
+
+    def test_2026_inputs_preserve_historical_references(self):
+        with TemporaryDirectory() as d:
+            replay = era5._Replay({}, Path(d) / "out", Path(d) / "work")
+            historical = json.loads(json.dumps(replay.references))
+            context = replay.add_2026_inputs()
+            self.assertIn("ERA5T", context["source_status"])
+            self.assertEqual(tuple(replay.references["months"]), era5._MONTHS + era5._JAN_SEP_2026)
+            self.assertEqual(sum(replay.references["months"][m]["rows"] for m in era5._JAN_SEP_2026), 94857)
+            self.assertEqual(replay.references["blocks"]["2025"], historical["blocks"]["2025"])
+            for folder, files in historical["weather"].items():
+                self.assertLessEqual(files.items(), replay.references["weather"][folder].items())
+
+    def test_september_needs_october_pressure_levels_only(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            weather = root / "weather"
+            for folder in era5._DOMAIN.values():
+                (weather / folder).mkdir(parents=True)
+            replay = era5._Replay({"weather": weather, "month": 202610}, root / "out", root / "work")
+            replay.add_2026_inputs()
+            with (patch.object(replay, "checked", return_value=root),
+                  patch.object(era5, "_verify", side_effect=lambda path, sha: path),
+                  patch.object(era5, "_bind")):
+                replay.weather(("202609",))
+            self.assertEqual(set(replay.used), {*(f"{key}/202609.nc" for key in era5._DOMAIN),
+                                                "precipitation/202608.nc", "auxiliary/202610.nc"})
+            with self.assertRaisesRegex(ValueError, "202609"):
+                replay.run("detect")
 
     def test_link_checks_ignore_only_the_source_directory(self):
         with TemporaryDirectory() as d:
@@ -145,6 +217,20 @@ class TestEra5Archive(unittest.TestCase):
             result = reproduce("era5-v5.6", config, output=out)
             self.assertTrue(verify(out)["verified"])
             return result
+
+    @unittest.skipUnless(os.getenv("LPS_ERA5_INCREMENT"), "set LPS_ERA5_INCREMENT to the 2026 Parquet file")
+    def test_september_extension(self):
+        result = self.replay("extend-202609", increment=os.environ["LPS_ERA5_INCREMENT"])
+        self.assertEqual((result["calendar_months"], len(result["outputs"])), (1041, 2))
+
+    @unittest.skipUnless(os.getenv("LPS_ERA5_EXTENSION_WEATHER"), "set LPS_ERA5_EXTENSION_WEATHER for 2026")
+    def test_extension_from_weather(self):
+        config = {"weather": os.environ["LPS_ERA5_EXTENSION_WEATHER"]}
+        if os.getenv("LPS_ERA5_EXTENSION_CANDIDATES"):
+            config["candidates"] = os.environ["LPS_ERA5_EXTENSION_CANDIDATES"]
+        result = self.replay("extend-weather", **config)
+        self.assertEqual(result["analysis_end"], "2026-09-30T23:00:00Z")
+        self.assertNotIn("increment", result["input_sha256"])
 
     def test_release(self):
         result = self.replay("release")

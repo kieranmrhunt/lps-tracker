@@ -1,0 +1,4 @@
+recipe: era5-v5.6
+stage: extend-202609
+catalogue: /path/to/lps_v5.6-era5-1940-2025-core.parquet
+increment: /path/to/lps_v5.6-era5-202601-202609-core.parquet

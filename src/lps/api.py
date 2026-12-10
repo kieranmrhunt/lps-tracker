@@ -14,7 +14,7 @@ from .records import dataset_inventory, finish, inventory, save
 from .wind import DEFAULT_DOMAIN, check_domain, track_winds
 
 RECIPES = {
-    "era5-v5.6": "Release from checkpoint, reclassification, historical weather and linking stages",
+    "era5-v5.6": "ERA5 detection, linking, classification, 1940–2025 release and provisional September 2026 extension",
     "tigge-v5.6": "Retained TIGGE GRIB member or full cycle with archived forecast checks",
     "trailblazer-gulab-shaheen": "2021 Gulab–Shaheen, six-hourly winds and ERA5 association",
     "kerala-2018": "2018 Kerala, INCOMPASS and controls with branch-aware selection",

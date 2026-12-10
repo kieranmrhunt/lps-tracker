@@ -15,16 +15,15 @@ The plot uses `lon` and `native_detection` from `tracks.csv`.
 
 ## ERA5 catalogue
 
-Complete the [ERA5 release procedure](era5.md#rebuild-the-release-from-a-checkpoint).
-The script reads the Parquet file from `public-release/`.
+Use the [September 2026 extension](era5.md#extend-the-catalogue-to-september-2026).
+For the [1940–2025 release](era5.md#rebuild-the-release-from-a-checkpoint), replace `runs/september` with `runs/release`.
 
 ```bash
 python -m pip install -c constraints-py311.txt '.[era5,figures]'
-python examples/plot_tracks.py era5 runs/release era5.png
+python examples/plot_tracks.py era5 runs/september era5.png
 ```
 
 The map includes interpolated positions. Each 1° square includes its south and west edges.
-Genesis is the first position in the catalogue for each track ID.
 
 ## Gulab and Shaheen
 

@@ -5,7 +5,7 @@ It writes hourly centre positions to CSV.
 
 [Track your own NetCDF data](#track-your-own-data) or [reproduce an archived result](#reproduce-an-archived-result).
 
-[![ERA5 tracks from 1940 to 2025. Track density peaks near the northern Bay of Bengal. July has the most starts, with 424.](https://raw.githubusercontent.com/kieranmrhunt/lps-tracker/refs/heads/main/docs/figures/era5.png)](docs/figures/era5.png)
+[![ERA5 tracks from 1940 to September 2026, including provisional data. Track density peaks near the northern Bay of Bengal. More systems formed in July (427) than in any other month.](https://raw.githubusercontent.com/kieranmrhunt/lps-tracker/refs/heads/main/docs/figures/era5.png)](docs/figures/era5.png)
 
 ## Install the tracker
 
@@ -103,7 +103,8 @@ Each recipe requires the original data or a saved intermediate result.
 
 | Archive | Example configuration | Verified result |
 | --- | --- | --- |
-| [ERA5 v5.6](docs/era5.md) | [Release checkpoint](examples/era5-v5.6.yml) | Matches the [Zenodo release](https://doi.org/10.5281/zenodo.22151110) |
+| [ERA5 v5.6, 1940–2025](docs/era5.md) | [Release checkpoint](examples/era5-v5.6.yml) | Matches the [Zenodo release](https://doi.org/10.5281/zenodo.22151110) |
+| [ERA5 to September 2026 (provisional)](docs/era5.md#extend-the-catalogue-to-september-2026) | [Weather files](examples/era5-202609-weather.yml) or [saved tracks](examples/era5-202609.yml) | 18 additional tracks |
 | [TIGGE v5.6](docs/forecast.md) | [One forecast member](examples/tigge-v5.6.yml) | Exact tracks and system assignments for two cycles with 35 Météo-France and 12 Met Office members |
 | [Kerala, 2018](docs/trailblazer.md#kerala) | [1.5 km INCOMPASS simulation and four reanalyses](examples/kerala-2018.yml) | Five matched positions and three supplementary positions |
 | [Gulab and Shaheen, 2021](docs/trailblazer.md#gulab-and-shaheen) | [One Met Office model forecast](examples/trailblazer-gulab-shaheen.yml) | 566 selected positions from 73 saved track tables |

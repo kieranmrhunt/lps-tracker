@@ -1,0 +1,27 @@
+{
+  "analysis_end": "2026-09-30T23:00:00Z",
+  "calendar_months": 1041,
+  "carry_in_rows": 8,
+  "carry_in_track_ids": [
+    12721
+  ],
+  "columns": 58,
+  "directory": "candidate-release",
+  "events": 2133,
+  "increment_sha256": "3db951047ca822812dc8f2949824a6ef496bb4dc0447c291425623d2be78491b",
+  "outputs": {
+    "lps_v5.6-era5-1940-202609-core.csv.gz": "c516011e0078f30c9ebeec5b814bc0f59dd34e1d0ef37f32b4581e944571c87e",
+    "lps_v5.6-era5-1940-202609-core.parquet": "61c2d05014f82cdca1050ef6474ca22cd1ef18a700c8ac1285d93a6d6177550a"
+  },
+  "overlap_2025": {
+    "canonical_tracks": "bcedd0612b4a5ab951a1a32e2941364eeae1829de03ca3c4d0807ebb0d3394ca",
+    "links": "518c14385a67d6711bb7df9c00028e06c7cf7471e0bb63808d0af91eb7f25255",
+    "summary": "0da94eca71b80ce9282e9d97f44b093499b4b44592d3ee44e9a77529881d4b3a"
+  },
+  "rows": 354778,
+  "source_status": "ERA5 with provisional ERA5T input",
+  "track_id_offset": 12721,
+  "tracks_at_cutoff": [
+    12819
+  ]
+}

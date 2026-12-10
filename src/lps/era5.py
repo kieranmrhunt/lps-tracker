@@ -20,7 +20,11 @@ from ._scratch import private_scratch
 
 _RESOURCES = Path(__file__).parent / "resources" / "era5"
 _REFERENCE_SHA256 = "44690a9f2cf986681549d8a256ce87164a60770a4140377c722152d12a5b9c5d"
+_INPUTS_2026_SHA256 = "10c13a91a88be3aab3160c47047695753353d940d788f6de4129e7ed51d914f9"
+_EXTENSION_SHA256 = "40dd9ef2db9e9d940c9a9516c72eba9a96507f558dc4f7d59062dd11c50c31d6"
 _MONTHS = tuple(f"{year}{m:02d}" for year in range(1940, 2026) for m in range(1, 13))
+_JAN_SEP_2026 = tuple(f"2026{m:02d}" for m in range(1, 10))
+_WEATHER_MONTHS = _MONTHS + _JAN_SEP_2026 + ("202610",)
 _PARTS = "parts_lps_v5.3.1_era5_1940_2025"
 _DOMAIN = {
     "vorticity": "hourly_vorts_SA",
@@ -92,8 +96,10 @@ def _checked_qa(path: Path, schema: str) -> dict:
 
 
 def _annual_months(year: str) -> tuple[str, ...]:
+    if year == "2026":
+        return ("202512", *_JAN_SEP_2026)
     if year not in {str(y) for y in range(1940, 2026)}:
-        raise ValueError("link requires year from 1940 to 2025")
+        raise ValueError("link requires year from 1940 to 2026")
     start = _MONTHS.index(year + "01")
     return _MONTHS[max(0, start - 1):start + 13]
 
@@ -193,6 +199,52 @@ class _Replay:
                 "public_sha256": self.references["outputs"],
                 "qa_checks": len(qa["checks"]), "coverage_checks": len(coverage["checks"])}
 
+    def extend(self, *, weather: bool = False) -> dict:
+        """Reconstruct the September 2026 snapshot and check both output files."""
+        import runpy
+
+        reference = json.loads(_verify(_RESOURCES / "september-2026.json", _EXTENSION_SHA256).read_bytes())
+        original = "lps_v5.6-era5-1940-2025-core.parquet"
+        previous = self.path("catalogue", "production/v5.6/public-release/" + original)
+        self.used["catalogue"] = self.references["outputs"][original]
+        _verify(previous, self.used["catalogue"])
+        if weather:
+            from ._era5_extension import reconstruct
+
+            increment = reconstruct(self, reference, previous)
+        else:
+            increment = self.path("increment", "increment/lps_v5.6-era5-202601-202609-core.parquet")
+            self.used["increment"] = reference["increment_sha256"]
+        _verify(increment, reference["increment_sha256"])
+
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        # ParquetFile reads only the authenticated file, even under a Hive-style directory.
+        old, new = (pq.ParquetFile(path).read(use_threads=False) for path in (previous, increment))
+        if not old.schema.equals(new.schema) or len(old.schema) != 58:
+            raise ValueError("Inconsistent ERA5 table schema")
+        table = pa.concat_tables([old, new])
+        if len(table) != reference["rows"] or len(table["track_id"].unique()) != reference["events"]:
+            raise ValueError("Unexpected ERA5 event or position count")
+
+        stage = self.root / "assembled"
+        stage.mkdir()
+        stem = "lps_v5.6-era5-1940-202609-core"
+        parquet = stage / (stem + ".parquet")
+        # Preserve the row groups of the v5.6 writer across the join.
+        with pq.ParquetWriter(parquet, table.schema, compression="zstd", compression_level=6) as writer:
+            for start in range(0, len(table), 65_536):
+                writer.write_batch(table.slice(start, 65_536).combine_chunks().to_batches()[0])
+        writer_module = runpy.run_path(str(self.root / "production/v5.5/build_public_release.py"))
+        writer_module["write_csv_gzip"](parquet, stage / (stem + ".csv.gz"), overwrite=False)
+        for name, expected in reference["outputs"].items():
+            _verify(stage / name, expected)
+        if weather:
+            increment.parent.rename(self.output / "increment")
+        stage.rename(self.output / reference["directory"])
+        return {**reference, "extension_reference_sha256": _EXTENSION_SHA256}
+
     def validate(self) -> dict:
         """Repeat structural, retention, frequency and independent track checks."""
         coverage = self.checked("coverage")
@@ -237,6 +289,16 @@ class _Replay:
             source = self.checked("checkpoint")
         return self.package(source, qa, coverage)
 
+    def add_2026_inputs(self) -> dict:
+        """Keep the original 2025 link interval and its weather checksums intact."""
+        path = _verify(_RESOURCES / "inputs-202609.json", _INPUTS_2026_SHA256)
+        inputs = json.loads(path.read_bytes())
+        self.references["months"].update(inputs["months"])
+        self.references["blocks"]["2026"] = inputs["block"]
+        for folder, files in inputs["weather"].items():
+            self.references["weather"][folder].update(files)
+        return {"source_status": inputs["source_status"], "inputs_2026_sha256": _INPUTS_2026_SHA256}
+
     def weather(self, months: tuple[str, ...]) -> None:
         _bind(self.checked("static"), self.root / self.inputs["static"]["path"])
         for key, folder in _DOMAIN.items():
@@ -244,9 +306,9 @@ class _Replay:
             hashes = self.references["weather"][folder]
             wanted = list(months)
             if key == "precipitation" and months[0] != "194001":
-                wanted.append(_MONTHS[_MONTHS.index(months[0]) - 1])
+                wanted.append(_WEATHER_MONTHS[_WEATHER_MONTHS.index(months[0]) - 1])
             if key == "auxiliary":
-                wanted.append((_MONTHS + ("202601",))[_MONTHS.index(months[-1]) + 1])
+                wanted.append(_WEATHER_MONTHS[_WEATHER_MONTHS.index(months[-1]) + 1])
             for month in wanted:
                 name = month + ".nc"
                 _bind(_verify(directory / name, hashes[name]), self.root / "weather" / folder / name)
@@ -296,10 +358,10 @@ class _Replay:
             paths[0].rename(self.output / paths[0].name)
         return result
 
-    def _collection(self, regenerate: bool) -> Path:
+    def _collection(self, regenerate: bool, months: tuple[str, ...] = _MONTHS) -> Path:
         """Build location-specific records only from authenticated candidate bytes."""
         records = []
-        for month in _MONTHS:
+        for month in months:
             if regenerate:
                 path = self.detect(month, self.root / _PARTS)
             else:
@@ -319,12 +381,12 @@ class _Replay:
             })
         return _write(self.root / "tracks/lps_v5.3.json", {
             "schema": "lps-v5.3-candidate-collection-v2", "provenance_complete": True,
-            "months": _MONTHS, "month_count": len(records), "files": records,
+            "months": months, "month_count": len(records), "files": records,
             "candidate_rows": sum(row["rows"] for row in records),
             "candidate_bytes": sum(row["bytes"] for row in records),
         })
 
-    def _prepare_links(self, collection: Path) -> None:
+    def _protocol(self, collection: Path) -> dict:
         # Pin a run-specific protocol. The bundled original records the hash of
         # every calibration table. No external tables enter the frozen linker.
         original = _verify(_RESOURCES / "link_protocol.json",
@@ -342,7 +404,10 @@ class _Replay:
             "reconciler": protocol["inputs"]["reconciler"],
             "static_surface_fields": protocol["inputs"]["static_surface_fields"],
         }
-        _write(local / "link_protocol.json", protocol)
+        return protocol
+
+    def _prepare_links(self, collection: Path) -> None:
+        _write(self.root / "production/v5.5/link_protocol.json", self._protocol(collection))
         _run(self.root, _LINK, "prepare")
 
     def _link_all(self, collection: Path) -> None:
@@ -352,8 +417,13 @@ class _Replay:
             _run(self.root, _LINK, "worker", "--task-id", task)
             directory = local / "run" / "tasks" / str(year)
             _check_links(directory, self.references["blocks"][str(year)])
+        self._merge_links(historical=True)
+
+    def _merge_links(self, *, historical: bool) -> None:
+        local = self.root / "production/v5.5"
         _run(self.root, _LINK, "merge")
-        _run(self.root, "production/v5.6/audit_source_month_coverage.py")
+        if historical:
+            _run(self.root, "production/v5.6/audit_source_month_coverage.py")
         _run(self.root, "production/v5.4.1/collect_selected_stitches.py",
              "--run-dir", local / "run", "--out", local / "selected_stitches.csv",
              "--summary", local / "selected_stitches-summary.json")
@@ -367,14 +437,22 @@ class _Replay:
         self.weather(_MONTHS)
         self._link_all(self._collection(regenerate))
         prod = self.root / "production/v5.6"
+        self._classify(_PREFIX + ".csv", len(_MONTHS))
+        _run(self.root, _STAGE, "allseason_qa")
+        return self.package(self.root / self.inputs["checkpoint"]["path"],
+                            prod / "final_qa/final_release_qa.json", prod / "audit/source_month_coverage.json")
+
+    def _classify(self, catalogue: str, contour_months: int) -> None:
+        """Select, project and classify tracks using both passes of monthly diagnostics."""
+        prod = self.root / "production/v5.6"
         _run(self.root, "production/v5.6/build_allseason_parent_summary.py",
-             "--catalogue", _PREFIX + ".csv", "--output", prod / "audit/allseason_parent_summary.parquet",
+             "--catalogue", catalogue, "--output", prod / "audit/allseason_parent_summary.parquet",
              "--summary", prod / "audit/allseason_parent_summary.json")
         for stage in ("core", "segment", "enrich", "project_initial", "partition_initial",
                       "physics_initial", "finalize_initial", "physical_gaps_initial", "reconcile",
                       "project", "row_ids", "partition", "physics", "wind", "finalize",
                       "wind_merge", "physical_gaps", "filter", "intensity", "closed_isobars",
-                      "intensity_v551", "contemporaneous_audit", "allseason_qa"):
+                      "intensity_v551", "contemporaneous_audit"):
             if stage in {"physics_initial", "physics", "wind"}:
                 prefix = "initial_" if stage == "physics_initial" else ""
                 with (prod / f"{prefix}monthly_core_manifest.csv").open(newline="") as stream:
@@ -382,24 +460,29 @@ class _Replay:
                 if not tasks or tasks != list(range(len(tasks))):
                     raise ValueError(f"Incomplete task list for {stage}")
             elif stage == "closed_isobars":
-                tasks = range(len(_MONTHS))
+                tasks = range(contour_months)
             else:
                 _run(self.root, _STAGE, stage)
                 continue
             for task in tasks:
                 _run(self.root, _STAGE, stage, "--task-id", task)
-        return self.package(self.root / self.inputs["checkpoint"]["path"],
-                            prod / "final_qa/final_release_qa.json", prod / "audit/source_month_coverage.json")
 
     def run(self, stage: str) -> dict:
+        context = {}
+        if (stage == "extend-weather"
+                or (stage == "detect" and str(self.config.get("month")) in _JAN_SEP_2026)
+                or (stage == "link" and str(self.config.get("year")) == "2026")):
+            context = self.add_2026_inputs()
         if stage in {"release", "classify"}:
             result = self.release(stage == "classify")
+        elif stage in {"extend-202609", "extend-weather"}:
+            result = self.extend(weather=stage == "extend-weather")
         elif stage == "validate":
             result = self.validate()
         elif stage == "detect":
             month = str(self.config.get("month", ""))
-            if month not in _MONTHS:
-                raise ValueError("detect requires month YYYYMM from 194001 to 202512")
+            if month not in self.references["months"]:
+                raise ValueError("detect requires month YYYYMM from 194001 to 202609")
             self.weather((month,))
             candidates = self.detect(month, self.root / "month")
             candidates.rename(self.output / candidates.name)
@@ -412,7 +495,7 @@ class _Replay:
                 result["candidates_sha256"] = self.references["sample"]["sha256"]
         else:
             result = self.full(stage == "full")
-        return {"recipe": "era5-v5.6", "stage": stage, "verified": True, **result,
+        return {"recipe": "era5-v5.6", "stage": stage, "verified": True, **result, **context,
                 "input_sha256": self.used, "sources_sha256": self.references["sources"],
                 "references_sha256": _REFERENCE_SHA256}
 
@@ -421,6 +504,8 @@ def reproduce(config: dict, output: Path) -> dict:
     """Run one named ERA5 replay in a new directory. See docs/era5.md."""
     stage = config.get("stage", "release")
     fields = {
+        "extend-202609": {"catalogue", "increment"},
+        "extend-weather": {"catalogue", "weather", "static", "candidates", *_DOMAIN},
         "release": {"qa", "coverage", "checkpoint"},
         "validate": {"qa", "coverage", "checkpoint", "baseline", "baseline_internal", "imd_counts",
                      "parent_selection", "physical_selection", "ibtracs_ni", "ibtracs_wp"},

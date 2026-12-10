@@ -1,0 +1,7 @@
+recipe: era5-v5.6
+stage: extend-weather
+catalogue: /path/to/lps_v5.6-era5-1940-2025-core.parquet
+weather: /path/to/era5-incompass
+static: /path/to/era5_invariants_0p25_SA.nc
+# To skip detection, supply the monthly CSV files for December 2024 to September 2026.
+# candidates: /path/to/candidates

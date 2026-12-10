@@ -1,7 +1,7 @@
 # Reproduce the ERA5 v5.6 catalogue
 
-The catalogue contains 351,810 hourly positions for 2,115 events.
-It has 58 columns and covers 1,032 months from January 1940 to December 2025.
+The [1940–2025 release on Zenodo](https://doi.org/10.5281/zenodo.22151110) contains 351,810 hourly positions for 2,115 events.
+The [September 2026 extension](#extend-the-catalogue-to-september-2026) uses the same 58 columns.
 
 Use `era5-v5.6` with an archived checkpoint or the original ERA5 data.
 For other weather data, use [NetCDF tracking](inputs.md).
@@ -50,6 +50,43 @@ Both files must match the original release byte for byte.
 | `.parquet` | `bcb447e313aa5cce36052e21755daaeb77b0c0f38c3bad631701387fb9585b04` |
 | `.csv.gz` | `176332ebfe707c59fea7f2c774bffbca3736ef2a9dba924fa4fd11a7a91dff4c` |
 
+## Extend the catalogue to September 2026
+
+The extension adds 18 tracks through 23 UTC on 30 September 2026.
+The 2,968 additional positions include the first eight hours of track 12721 on 31 December 2025.
+Track 12819 was still active at the cutoff.
+All rows and track IDs from Zenodo are unchanged.
+
+The January to September inputs agree with final ERA5.
+For the last two hours of September, the detector interpolates from 21 UTC to 00 UTC on 1 October.
+The 00 UTC pressure-level data are provisional (ERA5T).
+
+Download the [1940–2025 Parquet file](https://zenodo.org/records/22151110/files/lps_v5.6-era5-1940-2025-core.parquet?download=1).
+Choose a configuration from the table. Save it as `september.yml` and set `catalogue` to the downloaded file.
+
+| Available data | Configuration | Other inputs |
+| --- | --- | --- |
+| Additional tracks | [`extend-202609`](../examples/era5-202609.yml) | Set `increment` to the Parquet file of additional tracks. |
+| ERA5 weather files | [`extend-weather`](../examples/era5-202609-weather.yml) | Set `weather` and `static`. Supply December 2024 to September 2026. |
+| Saved detections and weather files | [`extend-weather`](../examples/era5-202609-weather.yml) | Also set `candidates` to the directory with all 22 monthly CSV files. Weather data can start in December 2025. |
+
+For both weather configurations, include precipitation for the preceding November
+and the October 2026 [auxiliary file](#run-the-first-48-hours).
+
+```bash
+lps reproduce era5-v5.6 --inputs september.yml --output runs/september
+lps verify runs/september
+```
+
+The combined Parquet and compressed CSV files go to `runs/september/candidate-release/`.
+The `extend-weather` stage also writes the additional tracks to `runs/september/increment/`.
+The recipe checks the files against the [September checksums](../src/lps/resources/era5/september-2026.json).
+The `release` and `full` stages still end in December 2025.
+
+To repeat detection for one month, use `stage: detect` with `month: 202609` and the [weather files](#run-the-first-48-hours).
+To repeat the 2026 linking step, use `stage: link`, `year: 2026` and the candidate files for December 2025 to September 2026.
+The [input checksums](../src/lps/resources/era5/inputs-202609.json) identify the weather files and monthly results.
+
 ## Select a stage
 
 Use one stage per configuration and a new output directory for each run.
@@ -59,11 +96,13 @@ To change a path, set the corresponding key in the YAML file.
 | Stage | Inputs | Procedure |
 | --- | --- | --- |
 | `release` (default) | `checkpoint`, `qa`, `coverage` | Check the saved QA results, source coverage and checkpoint. Rebuild and check both release files. |
+| `extend-202609` | `catalogue`, `increment` | Rebuild the provisional catalogue through September 2026. |
+| `extend-weather` | `catalogue`, weather files, `static` and optional `candidates` | Track systems through September 2026 and extend the catalogue. |
 | `validate` | All `release` inputs, `baseline`, `baseline_internal`, `parent_selection`, `physical_selection`, `imd_counts`, `ibtracs_ni`, `ibtracs_wp` | Repeat the checks on structure, event retention, IMD frequency and IBTrACS recall. Require exact agreement with the archived checks and statistics. Rebuild the release. |
 | `classify` | `pre_intensity`, `contours`, `qa`, `coverage` | Apply the land-pressure intensity rule with all 1,032 closed-isobar files. Check the reconstructed 395-column checkpoint and both release files. |
 | `sample` | Weather files and `static` | Detect and link centres for the first 48 h of January 1940. |
 | `detect` | Weather files, `static` and `month` in `YYYYMM` format | Detect all candidates for one month. Check the CSV against the archived checksum. |
-| `link` | `candidates` and `year` | Link one year with one extra month at each end where available. Check all accepted positions, link decisions and the summary. |
+| `link` | `candidates` and `year` | Link one year and its overlap months. The 2025 run ends in December. The 2026 run ends in September. |
 | `from_candidates` | `candidates` and all [reconstruction inputs](#reconstruct-the-catalogue) | Check each monthly CSV. Link all years, reconcile track IDs across years and build the release. |
 | `full` | All [reconstruction inputs](#reconstruct-the-catalogue) | Detect candidates for all 1,032 months. Then run the same steps as `from_candidates`. |
 
@@ -188,6 +227,8 @@ This includes differences in compression libraries.
 The public tests run the original linker on a synthetic moving system.
 For the archive tests, set `LPS_ERA5_ARCHIVE` to the production archive directory.
 Set `LPS_ERA5_WEATHER` to the weather directory for the 48 h test.
+Set `LPS_ERA5_INCREMENT` to the Parquet file of additional tracks for the September 2026 test.
+For the longer reconstruction test, set `LPS_ERA5_EXTENSION_WEATHER` and optionally `LPS_ERA5_EXTENSION_CANDIDATES`.
 To choose a temporary directory with sufficient space, set `LPS_REPLAY_TMP`.
 
 ```bash

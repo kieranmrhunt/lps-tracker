@@ -1,5 +1,6 @@
 """Draw the README figures from completed runs. See docs/figures.md."""
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib as mpl
@@ -54,12 +55,17 @@ def land_map(fig, rect, bounds, x, y):
 
 
 def catalogue(run):
-    path, = (run / "public-release").glob("*.parquet")
+    result = json.loads((run / "run.json").read_bytes())["result"]
+    if result.get("recipe") != "era5-v5.6" or result.get("calendar_months") not in (1032, 1041):
+        raise ValueError("Expected a complete ERA5 v5.6 catalogue")
+    extended = result["calendar_months"] == 1041
+    directory = "candidate-release" if extended else "public-release"
+    path, = (run / directory).glob("*.parquet")
     data = pd.read_parquet(path, columns=["track_id", "time", "lon", "lat"])
     data = data.sort_values("time")
     starts = data.drop_duplicates("track_id")
-    if len(starts) != 2115 or len(data) != 351810:
-        raise ValueError("Expected the complete ERA5 v5.6 release")
+    if len(starts) != result["events"] or len(data) != result["rows"]:
+        raise ValueError("ERA5 counts differ from the run record")
     # A slow or returning event contributes at most once to each 1° square.
     cells = data.assign(x=np.floor(data.lon), y=np.floor(data.lat))
     cells = cells.drop_duplicates(["track_id", "x", "y"])
@@ -71,7 +77,8 @@ def catalogue(run):
     fig = plt.figure(figsize=(11, 5.8))
     ax = land_map(fig, [0.067, 0.177, 0.561, 0.75], [52, 108, -5, 36],
                   range(60, 101, 10), range(0, 31, 10))
-    ax.set_title("ERA5 tracks, 1940 to 2025", loc="left")
+    end = "September 2026 (provisional)" if extended else "2025"
+    ax.set_title(f"ERA5 tracks, 1940 to {end}", loc="left")
     cmap = ListedColormap(["#c9e9e5", "#89d2ca", "#40b5b2", "#148e99",
                            "#116681", "#123e61", "#582f62", "#ac3754", "#e87332"])
     bounds = [1, 5, 10, 25, 50, 100, 150, 200, 300, 400]
